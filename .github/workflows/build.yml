@@ -1,8 +1,8 @@
 name: Build entries
 
-# Converts every <slug>/index.md into <slug>/index.html and refreshes the
-# landing blocks of the entries that have one. Entries written directly in
-# HTML are never touched.
+# Builds every page of the site from the Markdown entries, together with the
+# index, the 404 page, the sitemap, robots.txt and the feed, and commits
+# whatever changed.
 
 on:
   push:
@@ -29,5 +29,5 @@ jobs:
           git config user.email "24711119+fuentesigma@users.noreply.github.com"
           git add -A
           git diff --staged --quiet && echo "nothing to rebuild" && exit 0
-          git commit -m "Rebuild the entries generated from Markdown"
+          git commit -m "Rebuild the site from its Markdown entries"
           git push
