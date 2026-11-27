@@ -72,7 +72,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <header>
 <h1>Evolving the dark universe as a single wave (ψDM)</h1>
 <p class="year">2014 – 2026</p>
-<p class="abstract">A solver for the Schrödinger–Poisson equations in an expanding universe, written to follow the formation of structure on large scales when the dark matter is an ultralight boson. The code starts from the matter power spectrum at redshift 1000 and evolves the wavefunction of the dark matter until it collapses into halos with solitonic cores. The root grid is integrated by a pseudospectral method and the refined patches by finite differences, on GPUs and across MPI ranks. The project began in 2014 as my master's thesis at CINVESTAV-IPN, Mexico. Since then I have rebuilt the code and tested it systematically.</p>
+<p class="abstract">A solver for the Schrödinger–Poisson equations in an expanding universe, written to follow the formation of structure on large scales when the dark matter is an ultralight boson. The simulation starts from the matter power spectrum at redshift 1000 and evolves the wavefunction of the dark matter until it collapses into halos with solitonic cores. The root grid is integrated by a pseudospectral method and the refined patches by finite differences, on GPUs and across MPI ranks. The project began in 2014 as my master's thesis at CINVESTAV-IPN, Mexico. Since then I have rebuilt the code and tested it systematically.</p>
 </header>
 
 <section id="model">
@@ -279,7 +279,7 @@ denom = 1.0 + 6.0 * alpha
 </tbody>
 </table></div>
 
-<p>The boson mass, the Hubble constant and the matter density enter the simulation through <code>physical_units</code> in <code>engine/cosmology.py</code>, which returns the units \(L_0\) and \(T_0\). The class <code>MPISchrodingerPoisson</code> in <code>engine/simulation.py</code> converts the size of the box to code units, evaluates the expansion rate with \(\Omega_{\Lambda 0}\) in its method <code>da_dtau</code> and advances the scale factor in <code>advance_a</code>. The initial redshift fixes the starting scale factor of the root level in <code>engine/parallel/level.py</code>. The power spectrum is sampled in <code>wavefunction_ic</code> in <code>engine/grids.py</code> and in its distributed counterpart <code>MPILevel._generate_ic</code>. The growth rate that sets the phase of \(\psi\) is computed in <code>velocities_cosmo</code> in <code>engine/cosmology.py</code>, and the virial overdensity is defined in the class <code>Units</code> of <code>engine/halos.py</code>.</p>
+<p>The boson mass, the Hubble constant and the matter density enter the simulation through <code>physical_units</code> in <code>engine/cosmology.py</code>, which returns the units \(L_0\) and \(T_0\). The class <code>MPISchrodingerPoisson</code> in <code>engine/simulation.py</code> converts the size of the box to simulation units, evaluates the expansion rate with \(\Omega_{\Lambda 0}\) in its method <code>da_dtau</code> and advances the scale factor in <code>advance_a</code>. The initial redshift fixes the starting scale factor of the root level in <code>engine/parallel/level.py</code>. The power spectrum is sampled in <code>wavefunction_ic</code> in <code>engine/grids.py</code> and in its distributed counterpart <code>MPILevel._generate_ic</code>. The growth rate that sets the phase of \(\psi\) is computed in <code>velocities_cosmo</code> in <code>engine/cosmology.py</code>, and the virial overdensity is defined in the class <code>Units</code> of <code>engine/halos.py</code>.</p>
 
 <p>The initial conditions are generated in four stages. First, the Boltzmann code CLASS [9] computes the CDM power spectrum at z = 1000. This spectrum is then multiplied by the square of the transfer function of Hu, Barkana and Gruzinov for wave dark matter [3], given in eq.&nbsp;16. A Gaussian random field with the resulting spectrum is drawn on the grid, and finally the wavefunction is built from this field with eq.&nbsp;17.</p>
 
@@ -298,7 +298,7 @@ denom = 1.0 + 6.0 * alpha
 <figcaption><span class="n">Figure 2.</span> Input spectrum <code>ic/psidm_pk_z1000.txt</code> for \(m_{22}=0.8\). The grey band runs from the fundamental mode to the Nyquist wavenumber of the default box, 4 Mpc with 128³ cells, and contains the whole cutoff.</figcaption>
 </figure>
 
-<p>The conversion to physical units happens at output. The class <code>halos.Units</code> converts densities in code units to \(M_\odot\,\mathrm{pc}^{-3}\) and cells to proper kpc at the current \(a\). It also computes the virial overdensity of Bryan and Norman [4]. Cores are fitted with the soliton profile of Schive et al. [1],</p>
+<p>The conversion to physical units happens at output. The class <code>halos.Units</code> converts densities in code units to \(M_\odot\,\mathrm{pc}^{-3}\) and cells to proper kpc at the current \(a\). It also computes the virial overdensity of Bryan and Norman [4]. Cores are fitted with the soliton profile in [1],</p>
 
 <div class="eq">\[ \Delta_c = 18\pi^2 + 82x - 39x^2, \quad x = \Omega_m(z)-1, \qquad \rho_{\rm sol}(r) = \frac{\rho_c}{\big[1+0.091\,(r/r_c)^2\big]^8} . \]<span class="tag">(18)</span></div>
 
@@ -315,7 +315,7 @@ denom = 1.0 + 6.0 * alpha
 <p>The box has a side of 30 code units and 128 cells along each axis. Each of the eight clumps has a mass of 0.6 in code units. The system is evolved up to \(t = 120\), which takes 8,760 steps and 36 minutes on the CPU of an Apple M1 Pro. Over the second half of the run the fitted core radius is on average 1.05 times the predicted one, with a standard deviation of 0.06. At the end of the run the soliton holds 59% of the total mass. The total mass departs from its initial value by at most a fraction \(2.6\times10^{-13}\), and the total energy by at most \(3.7\times10^{-5}\).</p>
 
 <figure>
-<img src="figures/soliton_profile.svg" alt="Radial density profile of the formed core with Schive fit and rescaled ground state overlapping to r of about 3, followed by a power-law envelope" width="707" height="462" loading="lazy" decoding="async">
+<img src="figures/soliton_profile.svg" alt="Radial density profile of the formed core with solitonic fit and rescaled ground state overlapping to r of about 3, followed by a power-law envelope" width="707" height="462" loading="lazy" decoding="async">
 <figcaption><span class="n">Figure 3.</span> Density profile at \(t=120\). The grey band is the independent ground state rescaled to the same \(\rho_c\) with eq.&nbsp;6, without fitting. Beyond about \(3\,r_c\) the profile follows an envelope with logarithmic slope −2.5.</figcaption>
 </figure>
 
@@ -340,7 +340,7 @@ denom = 1.0 + 6.0 * alpha
 <th>Value</th>
 </tr></thead>
 <tbody>
-<tr><td>median rms deviation of the core from the Schive profile</td><td class="num">0.055</td></tr>
+<tr><td>median rms deviation of the core from the soliton profile</td><td class="num">0.055</td></tr>
 <tr><td>deviation of \(r_c\) at late times from the invariant of the ground state</td><td>4.9%</td></tr>
 <tr><td>core radius of the reference ground state</td><td>6.0 cells</td></tr>
 <tr><td>smallest core radius of the formed soliton</td><td>4.4 cells</td></tr>

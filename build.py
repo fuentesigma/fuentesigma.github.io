@@ -385,9 +385,8 @@ def build_index(entries):
     ]}
     items = []
     for slug, meta in entries:
-        items.append('<li><a class="entry" href="/%s/">\n<h2>%s</h2>\n<p class="year">%s</p>\n<p>%s</p>\n</a></li>'
-                     % (slug, _html.escape(meta["title"]), _html.escape(meta["year"]),
-                        _html.escape(meta["summary"])))
+        items.append('<li><a class="entry" href="/%s/">\n<h2>%s</h2>\n<p>%s</p>\n</a></li>'
+                     % (slug, _html.escape(meta["title"]), _html.escape(meta["summary"])))
     return "\n".join([
         head(AUTHOR, desc, url, "website", SITE + "/assets/banner-1600.jpg", BANNER_ALT, ld),
         '<body class="index">',
